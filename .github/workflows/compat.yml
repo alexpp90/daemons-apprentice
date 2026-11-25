@@ -38,7 +38,7 @@ jobs:
           else echo "Rosetta 2 is not installed on this runner, skipped"; fi
       - name: Keep the transcripts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: transcripts-${{ matrix.os }}
           path: tests/out/
