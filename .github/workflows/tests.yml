@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Syntax, Bash 3.2 constructs, shellcheck, design rules, guard, text widths
         run: bash tests/run_all.sh static
 
@@ -63,7 +63,7 @@ jobs:
             os: macos-15-intel
             run: /bin/bash tests/autoplay.sh @standard
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Play
         env:
           # On a Mac: the system's own Bash 3.2, never Homebrew's.

@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Package
         run: bash tools/package.sh "$GITHUB_REF_NAME"
       - name: Publish the release
