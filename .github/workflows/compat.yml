@@ -20,7 +20,7 @@ jobs:
       matrix:
         os: [macos-15, macos-26, macos-15-intel, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Standard run
         env:
           TQ_BASH: ${{ startsWith(matrix.os, 'macos') && '/bin/bash' || 'bash' }}
