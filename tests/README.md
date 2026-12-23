@@ -15,7 +15,7 @@ Your real home folder is never touched: every game gets its own temporary
 |---|---|---|
 | `bash tests/run_all.sh quick` | static checks, then Levels 0 and 1 from a fresh home, save and continue, no colours, the live guard | about 30 s |
 | `bash tests/run_all.sh` | static checks, then **every level and side quest** from a fresh home, and every scenario | about 70 s |
-| `bash tests/run_all.sh full` | everything above, plus the whole game in one home (218 tasks in a row), the second (Python) driver, and on a Mac the runs without developer tools and as Intel code | about 4 min |
+| `bash tests/run_all.sh full` | everything above, plus the whole game in one home (302 tasks in a row), the second (Python) driver, and on a Mac the runs without developer tools and as Intel code | about 4 min |
 | `bash tests/run_all.sh static` | only the checks that play nothing | about 20 s |
 
 The result is printed and saved to `tests/out/report.txt`. A transcript of

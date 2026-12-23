@@ -4,7 +4,7 @@
   <b>Learn the terminal by talking to your computer.</b><br>
   A game in a single file, guided by a friendly ghost. No install, no account, no internet.<br>
   For complete beginners on macOS and Linux, and now on Android phones and tablets.<br>
-  About three hours, and you can stop at any time.
+  23 short levels, and you can stop at any time.
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="site/screenshots/title.png" width="760" alt="The title screen: the Daemon's Apprentice logo, Pid1 the ghost, and the main menu">
+  <img src="site/screenshots/demo.gif" width="760" alt="Three moments of the game: the computer says hello, one line makes 365 folders, and the player stops an AI agent that is about to delete everything with rm -rf tmp/ *">
 </p>
 
 ---
@@ -180,7 +180,11 @@ and the level menu lets you jump anywhere.
 3. **Type `bash` and one space**, then **drag the file
    `daemons-apprentice.sh` into the window** and press **Enter**.
 
-That's it. The README in the folder walks you through the same steps,
+<p align="center">
+  <img src="site/screenshots/title.png" width="560" alt="The title screen: the Daemon's Apprentice logo, Pid1 the ghost, and the main menu">
+</p>
+
+That's it: this is the screen you should see. The README in the folder walks you through the same steps,
 covers continuing, starting over and removing the game, and helps when
 something goes wrong.
 
@@ -245,9 +249,10 @@ work, but it isn't tested there.
 character before you need it, for US and German layouts on your system.
 For other layouts, type `keys`.
 
-**How long does it take?** About three hours for the main path. Your
-progress is saved after every task, and the game picks up where you left
-off.
+**How long does it take?** Most levels take about 10 to 20 minutes, and
+the whole main path roughly four to seven hours, depending on how fast you
+read. Your progress is saved after every task, and the game picks up where
+you left off.
 
 ## For developers
 
@@ -271,7 +276,8 @@ the downloads and publishes the release.
 The Android app is in [`android/`](android/README.md) (Kotlin, Compose,
 Gradle): `./gradlew testDebugUnitTest` there, and `tools/device-tests.sh`
 on an emulator. Its releases are tagged `android-vX.Y`. Bug reports and ideas are welcome
-as [issues](https://github.com/alexpp90/daemons-apprentice/issues).
+as [issues](https://github.com/alexpp90/daemons-apprentice/issues), and
+[`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to change the game.
 
 ## License
 

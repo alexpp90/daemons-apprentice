@@ -307,7 +307,7 @@ play() {
     p0=$POS
     expect "$MARK|\\[ press Enter \\]|Your choice:|\\[y/n\\]" "$t"
     case $? in
-      1) fail "timeout (last task $last)"; PLAY_END=timeout; return ;;
+      1) fail "timeout (last task $last)"; PLAY_END="timeout"; return ;;
       2) PLAY_END=eof; return ;;
     esac
     case "$M" in

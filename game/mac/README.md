@@ -1,8 +1,8 @@
 # The Daemon's Apprentice (for Mac)
 
 A game that teaches you the Terminal: the text window that AI assistants
-use to work on your computer. No experience needed. About 3 hours, and you
-can stop at any time.
+use to work on your computer. No experience needed. 23 short levels,
+and you can stop at any time.
 
 ## Start the game
 

@@ -1,0 +1,16 @@
+name: Idea or feedback
+description: A new level, a clearer explanation, or how it went for you.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or feedback
+      description: Where did you get stuck? What was fun? What would you like to learn next?
+    validations:
+      required: true
+  - type: input
+    id: experience
+    attributes:
+      label: Had you used a terminal before?
+      placeholder: Never / a little / every day
