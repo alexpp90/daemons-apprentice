@@ -53,7 +53,7 @@ for os in mac linux; do
     echo "@@@ help"; tq_help
     echo "@@@ keys"; tq_keys
     echo "@@@ keys box"; TQ_KEYS_SHOWN=""; tq_keys_before_task "$TQ_KEY_IDS"
-  ' x "$GAME" "$os" 2>"$errf")
+  ' x "$GAME" "$os" 2>"$errf" </dev/null)
   res=$(printf '%s\n' "$out" | awk -v os="$os" '
     /^@@@ / { where = substr($0, 5); next }
     { gsub(/\t/, "        ") }

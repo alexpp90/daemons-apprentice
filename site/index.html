@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Daemon's Apprentice</title>
-<meta name="description" content="A free game that teaches you the terminal on macOS and Linux, so you can read what AI agents do on your computer. One file, no install, about three hours.">
+<meta name="description" content="A free game that teaches you the terminal on macOS and Linux, so you can read what AI agents do on your computer. One file, no install, 23 short levels.">
 <meta property="og:title" content="The Daemon's Apprentice">
 <meta property="og:description" content="Learn the terminal by talking to your computer. A free game for macOS and Linux.">
 <meta property="og:image" content="https://alexpp90.github.io/daemons-apprentice/social-preview.png">
@@ -46,6 +46,7 @@ h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1.05; margin: 14px 0 16px; 
 #windows { display: none; color: var(--amber); font-size: 15px; margin-top: 8px; }
 
 .shot { margin: 34px auto 0; width: 100%; max-width: 820px; }
+.demo { border-radius: 12px; border: 1px solid var(--line); }
 section { padding: 64px 0; border-top: 1px solid var(--line); }
 h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
 .sub { color: var(--muted); max-width: 720px; margin: 0 0 28px; }
@@ -70,7 +71,11 @@ h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 14px; let
 .lv { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
 .lv .n { font: 700 15px/1.9 var(--mono); color: var(--blue); text-align: right; }
 .lv.side .n { color: var(--violet); }
-.lv h3 { margin: 0; font-size: 16.5px; }
+.lv h4 { margin: 0; font-size: 16.5px; }
+.ch { margin: 34px 0 4px; font-size: 20px; line-height: 1.3; }
+.rate { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor;
+  font: 600 12px/1.6 var(--mono); vertical-align: middle; }
+.rate.beginner { color: var(--green); } .rate.intermediate { color: var(--amber); } .rate.advanced { color: var(--pink); }
 .lv p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -79,6 +84,8 @@ h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 14px; let
   background: var(--green); color: #10131c; font-weight: 800; margin-bottom: 10px; }
 .steps p { margin: 0; color: var(--muted); font-size: 15.5px; }
 .steps b { color: var(--text); }
+.see { margin: 28px auto 0; text-align: center; }
+.see + .shot { margin-top: 4px; max-width: 620px; }
 details { margin-top: 20px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
 summary { cursor: pointer; font-weight: 600; }
 pre { background: #0f1220; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 14px/1.5 var(--mono); }
@@ -109,7 +116,7 @@ footer a { color: var(--muted); }
   <div class="wrap">
     <div class="kicker">a terminal adventure for macOS, Linux &amp; Android</div>
     <h1>The Daemon's Apprentice</h1>
-    <p class="lead"><b>Learn the terminal by talking to your computer.</b> A free game in a single file, guided by Pid1, a friendly ghost. No install, no account, no internet. About three hours.</p>
+    <p class="lead"><b>Learn the terminal by talking to your computer.</b> A free game in a single file, guided by Pid1, a friendly ghost. No install, no account, no internet. 23 short levels, and you can stop at any time.</p>
     <div class="dl" id="dl">
       <a class="btn primary" id="btn-mac" href="https://github.com/alexpp90/daemons-apprentice/releases/latest/download/daemons-apprentice-mac.zip">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>
@@ -123,7 +130,10 @@ footer a { color: var(--muted); }
     </div>
     <p id="windows">On Windows? There's no Windows version yet. Inside WSL, the Linux version may work, but it isn't tested.</p>
     <p class="meta"><span id="ver">Latest version</span> · free and open source (GPL-3.0) · <a href="https://github.com/alexpp90/daemons-apprentice">source on GitHub</a></p>
-    <img class="shot" src="screenshots/title.png" alt="The title screen: the Daemon's Apprentice logo, Pid1 the ghost, and the main menu" width="1620" height="1680">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="screenshots/supervisor.png">
+      <img class="shot demo" src="screenshots/demo.gif" alt="Three moments of the game: the computer says hello, one line makes 365 folders, and the player stops an AI agent that is about to delete everything with rm -rf tmp/ *" width="1131" height="1026">
+    </picture>
   </div>
 </header>
 
@@ -152,9 +162,9 @@ footer a { color: var(--muted); }
     <p class="sub">Every command you type runs for real. Pid1 watches the result, cheers you on and tells you what just happened.</p>
     <div class="grid">
       <div class="card"><div class="ic">$ explain</div><h3>Explain first, then type</h3><p>Before you type a command, you learn what each part does. That builds the most important habit there is: never run a command you don't understand.</p></div>
-      <div class="card"><div class="ic">194 tasks</div><h3>Small steps, big moments</h3><p>Each task is small enough to manage. Then one line makes 365 folders, and a loop cracks a password.</p></div>
+      <div class="card"><div class="ic">302 tasks</div><h3>Small steps, big moments</h3><p>Each task is small enough to manage. Then one line makes 365 folders, and a loop cracks a password.</p></div>
       <div class="card"><div class="ic">$ hint</div><h3>Help is one word away</h3><p><code>hint</code>, <code>help</code>, and <code>keys</code> for typing <code>{</code> <code>|</code> <code>~</code> on your keyboard (US and German, Mac and Linux).</p></div>
-      <div class="card"><div class="ic">CHEATSHEET.md</div><h3>You keep what you learn</h3><p>Every task you solve adds its command to your own cheatsheet. You also collect 16 flags and earn a certificate.</p></div>
+      <div class="card"><div class="ic">CHEATSHEET.md</div><h3>You keep what you learn</h3><p>Every task you solve adds its command to your own cheatsheet. You also earn XP, climb 8 ranks, and collect 31 flags, 12 trophies and a certificate.</p></div>
       <div class="card"><div class="ic">$ p</div><h3>Start where you are</h3><p>New to all this? Start at Level 0. Know a bit? The placement check finds your level. Your progress is saved after every task.</p></div>
       <div class="card"><div class="ic">1 file</div><h3>Nothing to install</h3><p>One Bash script, using only what your system already has. It even runs on the Bash 3.2 that comes with every Mac.</p></div>
     </div>
@@ -177,26 +187,56 @@ footer a { color: var(--muted); }
 <section>
   <div class="wrap">
     <h2>The journey</h2>
-    <p class="sub">Sixteen levels from "hello" to hypervisors, plus two side quests you can take on along the way.</p>
+    <p class="sub">Eight chapters, from "hello" to solving a break-in, plus three optional side quests (S1 to S3). Know a bit already? Jump to any level from the menu.</p>
+    <h3 class="ch">Chapter 1: Terminal Basics <span class="rate beginner">Beginner</span></h3>
     <div class="levels">
-      <div class="lv"><div class="n">0</div><div><h3>Hello, Terminal</h3><p>Meet Pid1, say hello, and search a short history of computers.</p></div></div>
-      <div class="lv"><div class="n">1</div><div><h3>Talking to the Shell</h3><p>Options, manuals, friendly errors, and the Ctrl-C emergency brake.</p></div></div>
-      <div class="lv"><div class="n">2</div><div><h3>Finding Your Way</h3><p>Walk the folder forest. Hidden things and a secret passage.</p></div></div>
-      <div class="lv"><div class="n">3</div><div><h3>Making Things</h3><p>Files and folders: copy, move, delete with a look first. 365 in one line.</p></div></div>
-      <div class="lv"><div class="n">4</div><div><h3>Text Power</h3><p>Count, search and sort. Your first pipe.</p></div></div>
-      <div class="lv"><div class="n">5</div><div><h3>Inside the Machine</h3><p>The kernel, the memory, and why devices are files. Dice from a device and the black hole.</p></div></div>
-      <div class="lv"><div class="n">6</div><div><h3>Processes and Variables</h3><p>What's running? Find the intruder and stop it.</p></div></div>
-      <div class="lv"><div class="n">7</div><div><h3>Locks and Keys</h3><p>Permissions, dot-files, and why you never trust the client.</p></div></div>
-      <div class="lv"><div class="n">8</div><div><h3>The Editor</h3><p>Your first text editor, and your first script.</p></div></div>
-      <div class="lv"><div class="n">9</div><div><h3>Building Blocks</h3><p>A command inside a command, and loops over lines and files.</p></div></div>
-      <div class="lv"><div class="n">10</div><div><h3>Your First Script</h3><p>Scripts that listen, ten renames at once, and a password vault.</p></div></div>
-      <div class="lv"><div class="n">11</div><div><h3>Agent Mode</h3><p>Fake commands, instructions hidden in a file, and an attack in real logs.</p></div></div>
-      <div class="lv"><div class="n">12</div><div><h3>Behind the Curtain</h3><p>The system's diary, background jobs, and why computers can't roll dice.</p></div></div>
-      <div class="lv"><div class="n">13</div><div><h3>Break It, Fix It</h3><p>Crack a weak lock, make guessing expensive, inject a command and patch the hole.</p></div></div>
-      <div class="lv"><div class="n">14</div><div><h3>The Virus Lab</h3><p>A harmless virus in a glass petri dish: watch it spread, then cut its hook.</p></div></div>
-      <div class="lv"><div class="n">15</div><div><h3>Glass Rooms &amp; Iron Walls</h3><p>Sandboxes, containers and virtual machines, and which one you're in.</p></div></div>
-      <div class="lv side"><div class="n">S1</div><div><h3>Portrait of Your Computer</h3><p>Read-only questions about your own machine, collected into a report.</p></div></div>
-      <div class="lv side"><div class="n">S2</div><div><h3>The Supervisor</h3><p>Supervise an AI agent on a mission. Allow, deny, or ask why.</p></div></div>
+      <div class="lv"><div class="n">0</div><div><h4>Hello, Terminal</h4><p>Meet Pid1, say hello, and search a short history of computers.</p></div></div>
+      <div class="lv"><div class="n">1</div><div><h4>Talking to the Shell</h4><p>Options, manuals, friendly errors, and the Ctrl-C emergency brake.</p></div></div>
+      <div class="lv"><div class="n">2</div><div><h4>Finding Your Way</h4><p>Walk the folder forest. Hidden things and a secret passage.</p></div></div>
+      <div class="lv"><div class="n">3</div><div><h4>Making Things</h4><p>Files and folders: copy, move, delete with a look first. 365 in one line.</p></div></div>
+      <div class="lv"><div class="n">4</div><div><h4>Text Power</h4><p>Count, search and sort. Your first pipe.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 2: Inside Your Computer <span class="rate beginner">Beginner</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">5</div><div><h4>Inside the Machine</h4><p>The kernel, the memory, and why devices are files. Dice from a device and the black hole.</p></div></div>
+      <div class="lv"><div class="n">6</div><div><h4>Processes and Variables</h4><p>What's running? Find the intruder and stop it.</p></div></div>
+      <div class="lv"><div class="n">7</div><div><h4>Locks and Keys</h4><p>Permissions, dot-files, and why you never trust the client.</p></div></div>
+      <div class="lv side"><div class="n">S1</div><div><h4>Portrait of Your Computer</h4><p>Read-only questions about your own machine, collected into a report.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 3: Scripting &amp; AI Agents <span class="rate intermediate">Intermediate</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">8</div><div><h4>The Editor</h4><p>Your first text editor, and your first script.</p></div></div>
+      <div class="lv"><div class="n">9</div><div><h4>Building Blocks</h4><p>A command inside a command, and loops over lines and files.</p></div></div>
+      <div class="lv"><div class="n">10</div><div><h4>Your First Script</h4><p>Scripts that listen, ten renames at once, and a password vault.</p></div></div>
+      <div class="lv"><div class="n">11</div><div><h4>Agent Mode</h4><p>Fake commands, instructions hidden in a file, and an attack in real logs.</p></div></div>
+      <div class="lv side"><div class="n">S2</div><div><h4>The Supervisor</h4><p>Supervise an AI agent on a mission. Allow, deny, or ask why.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 4: Under the Hood &amp; Isolation <span class="rate intermediate">Intermediate</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">12</div><div><h4>Behind the Curtain</h4><p>The system's diary, background jobs, and why computers can't roll dice.</p></div></div>
+      <div class="lv"><div class="n">13</div><div><h4>Glass Rooms &amp; Iron Walls</h4><p>Sandboxes, containers and virtual machines, and which one you're in.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 5: Security Foundations &amp; Malware <span class="rate intermediate">Intermediate</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">14</div><div><h4>Break It, Fix It</h4><p>Crack a weak lock, make guessing expensive, inject a command and patch the hole.</p></div></div>
+      <div class="lv"><div class="n">15</div><div><h4>The Virus Lab</h4><p>A harmless virus in a glass petri dish: watch it spread, then cut its hook.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 6: Real-World Pentesting &amp; Defense <span class="rate advanced">Advanced</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">16</div><div><h4>Local Recon &amp; Privilege Traps</h4><p>Hijack a badly protected scheduled job in a lab, then lock it down.</p></div></div>
+      <div class="lv"><div class="n">17</div><div><h4>Web &amp; HTTP Exploitation</h4><p>Break into a small website on your own machine, then patch every hole.</p></div></div>
+      <div class="lv"><div class="n">18</div><div><h4>Terminal &amp; Supply-Chain Traps</h4><p>Hidden characters, booby-trapped archives, and how to check a signature.</p></div></div>
+      <div class="lv"><div class="n">19</div><div><h4>Network Exposure &amp; TLS Defense</h4><p>Which doors are open to the network? Close them, and check a certificate.</p></div></div>
+      <div class="lv side"><div class="n">S3</div><div><h4>Security Checkup of Your Machine</h4><p>A read-only checkup of your own computer, saved as a report.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 7: Algorithms &amp; How Computers Think <span class="rate intermediate">Intermediate</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">20</div><div><h4>Bits, Inodes &amp; Compression</h4><p>An emoji as raw bytes, files in disguise, and one file with two names.</p></div></div>
+      <div class="lv"><div class="n">21</div><div><h4>Algorithms to Live By</h4><p>Fast and slow searching, waiting in line, and when to stop looking, live in the terminal.</p></div></div>
+    </div>
+    <h3 class="ch">Chapter 8: Blue Team Incident Response <span class="rate advanced">Advanced</span></h3>
+    <div class="levels">
+      <div class="lv"><div class="n">22</div><div><h4>The Midnight Breach</h4><p>The finale: a break-in to solve, from the first clue in the logs to the final report.</p></div></div>
     </div>
   </div>
 </section>
@@ -210,6 +250,8 @@ footer a { color: var(--muted); }
       <li><p><b>Open a terminal.</b> On a Mac, press Cmd + Space, type <code>Terminal</code> and press Enter. On Linux, press Ctrl + Alt + T.</p></li>
       <li><p><b>Type <code>bash</code> and a space,</b> drag the file <code>daemons-apprentice.sh</code> into the window, and press Enter.</p></li>
     </ol>
+    <p class="sub see">This is what you should see:</p>
+    <img class="shot" src="screenshots/title.png" alt="The title screen: the Daemon's Apprentice logo, Pid1 the ghost, and the main menu" width="1620" height="1680" loading="lazy">
     <details>
       <summary>Prefer the terminal? Download with one command</summary>
       <p>This only downloads the game. It doesn't run anything. Here's what each part does: <code>curl</code> fetches a file, <code>-f</code> stops on errors, <code>-L</code> follows the link to the file, and <code>-o</code> names the saved file.</p>
@@ -248,7 +290,7 @@ curl -fL -o daemons-apprentice.sh https://github.com/alexpp90/daemons-apprentice
     <h3>My keyboard isn't American.</h3>
     <p>The game shows how to type every awkward character before you need it, for US and German layouts. For other layouts, type <code>keys</code>.</p>
     <h3>How long does it take?</h3>
-    <p>About three hours for the main path. Progress is saved after every task.</p>
+    <p>Most levels take about 10 to 20 minutes, and the whole main path roughly four to seven hours, depending on how fast you read. Your progress is saved after every task, so play one level at a time. The two beginner chapters alone already teach you to read everyday commands.</p>
   </div>
 </section>
 

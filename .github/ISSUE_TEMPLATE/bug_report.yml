@@ -1,0 +1,42 @@
+name: Something went wrong
+description: The game stopped, looked odd, or did not accept a correct answer.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for telling us. You don't need to be technical, short answers are fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you type, what did the game say, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game?
+      description: The level and task are at the top of the screen.
+      placeholder: Level 3, Task 9 of 12
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options:
+        - Mac
+        - Linux
+        - Android
+        - Windows with WSL (not tested)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions, if you know them
+      description: The game's version is on its title screen.
+      placeholder: Game 1.5, macOS 26 or Ubuntu 26.04
+  - type: textarea
+    id: screen
+    attributes:
+      label: What was on the screen?
+      description: Copy the text or drop a screenshot here. Look it over first and take out anything private.
