@@ -61,8 +61,8 @@ an AI agent that is about to make a mistake.
 - **Small steps, big moments.** 270 tasks across 8 rated chapters (Beginner,
   Intermediate, Advanced) plus 32 tasks in 3 optional side quests, each one
   small enough to manage. One line makes 365 folders, one loop cracks a
-  password, real local labs teach you how attackers think, and interactive
-  simulations bring core computer science algorithms to life.
+  password, real local labs teach you how attackers think, and an ant with
+  two rules builds a road nobody told it about.
 - **Stuck? Help is one word away.** `hint` gives you a nudge, `help` lists
   everything, and `keys` shows how to type `{`, `|` or `~` on *your*
   keyboard (US and German, Mac and Linux). The game notices when a key is
@@ -150,12 +150,12 @@ Eight chapters rated **Beginner**, **Intermediate**, and **Advanced**, plus thre
 | 19 | **Network Exposure & TLS Defense** | Lock down `0.0.0.0` listeners to `127.0.0.1`, see why outbound callbacks bypass inbound firewalls, inspect HTTPS certs, and pin with `--cacert` instead of `-k`. |
 | S3 | *Security Checkup of Your Machine* | Optional side quest (after Level 19): read-only security baseline of your own computer (groups, umask, `PATH`, listening ports, home permissions, binary/kernel protections) saved into `security-report.txt`. |
 
-### Chapter 7: Algorithms & How Computers Think (`Intermediate`)
+### Chapter 7: How Computers Think (`Intermediate`)
 
 | | Level | What you'll do |
 |---|---|---|
 | 20 | **Bits, Inodes & Compression** | Read raw bytes (`od`) and UTF-8 emoji hex, unmask disguised files by magic bytes (`file`), explore inodes & hard links (`ln`), compare entropy with `gzip`, and read unified `diff -u` patches. |
-| 21 | **Algorithms to Live By** | Run live terminal simulations of Linear vs Binary Search (`O(n)` vs `O(log n)`), FIFO vs LRU caching, SJF scheduling & thrashing, the 37% Optimal Stopping rule, Explore vs Exploit, Exponential Backoff, and Overfitting. |
+| 21 | **The Cabinet of Tiny Programs** | Pid1 collects programs of a few lines that surprised it. Read each one, guess, then run it: numbers that climb before they fall, a world inside one number, an ant that builds a road, and a program that prints itself. |
 
 ### Chapter 8: Blue Team Incident Response (`Advanced`)
 

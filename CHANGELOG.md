@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6
+
+- **A new Level 21: The Cabinet of Tiny Programs.** Pid1 collects programs of
+  a few lines that surprised it. You read each one to the last line, make a
+  guess, and run it: numbers that climb before they fall (`hail.sh`), a world
+  inside one number (`rule.sh`), an ant with two rules that builds a road
+  (`ant.sh`), and a program that prints itself (`mirror.sh`), checked with
+  `diff -`. The quiz at the end asks what reading a program can tell you, and
+  what it can't. 11 tasks and 2 flags. It replaces the old Level 21 and its
+  simulations.
+- Chapter 7 is now called *How Computers Think*, and the trophy for Level 21
+  is *Keeper of the Cabinet*.
+- Saved games carry over. If you finished the old Level 21, it stays finished,
+  and you can play the new one from the level menu. If you were in the middle
+  of it, you start the new one at its first task. XP and trophies stay.
+
 ## 1.5
 
 This release also brings everything listed under 1.4 below (rated
