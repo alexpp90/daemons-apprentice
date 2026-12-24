@@ -34,7 +34,7 @@ body:
     attributes:
       label: Versions, if you know them
       description: The game's version is on its title screen.
-      placeholder: Game 1.5, macOS 26 or Ubuntu 26.04
+      placeholder: Game 1.6, macOS 26 or Ubuntu 26.04
   - type: textarea
     id: screen
     attributes:

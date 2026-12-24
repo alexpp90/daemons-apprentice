@@ -13,6 +13,9 @@
 #   R21 the side quests are off the main path; every step of the agent has
 #       an explanation, a verdict and a repair
 #   R22 the portrait tasks only read
+#   R14 **bold** starts and ends on the same line (else the stars show)
+#   R47 the tiny programs of Level 21 do what the texts say, with this
+#       system's awk and bash; a save from 1.5 moves to the new Level 21
 
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -189,6 +192,63 @@ for os in mac linux; do
   if printf '%s' "$start" | grep -q '[~{}|\\@^]'; then bad "R3 game/$os/README.md start needs a hard character"
   else ok "R3 game/$os/README.md: starting needs no hard characters"; fi
 done
+
+# R14: **bold** is replaced line by line, so a pair must not span two lines.
+split=$(awk '{ l = $0; if (gsub(/[*][*]/, "", l) % 2) print FNR ": " $0 }' "$SRC")
+if [ -n "$split" ]; then bad "R14 bold text runs over a line end: $(printf '%s' "$split" | head -n 1)"
+else ok "R14 bold text starts and ends on the same line"; fi
+
+# R47: what Level 21 says about its programs is true on this system. The
+# expected values were worked out with mawk and busybox awk.
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/tq-req.XXXXXX")
+# shellcheck disable=SC2016  # the script below is meant for the inner bash
+res=$(HOME="$tmp" "$BASH_BIN" -c '
+  TQ_LIB=1; . "$1"; TQ_PG=$HOME/pg; tq_setup_cabinet; cd "$TQ_PG/cabinet" || exit
+  same() { [ "$2" = "$3" ] || echo "FAIL R47 $1: got \"$2\", not \"$3\""; }
+  n() { wc -l | tr -d " "; }
+  same "hail.sh 6"        "$(bash hail.sh 6 | tr "\n" " ")" "6 3 10 5 16 8 4 2 1 "
+  same "hail.sh 26 lines" "$(bash hail.sh 26 | n)" 11
+  same "hail.sh 27 lines" "$(bash hail.sh 27 | n)" 112
+  same "hail.sh 27 peak"  "$(bash hail.sh 27 | sort -n | tail -n 1)" 9232
+  same "hail.sh 97 lines" "$(bash hail.sh 97 | n)" 119
+  for bad in "" 0 -3 1.5 abc 1234567890; do
+    bash hail.sh "$bad" >/dev/null && echo "FAIL R47 hail.sh accepts \"$bad\""
+  done
+  same "rule.sh 90"    "$(bash rule.sh 90 | cksum)" "1712617831 1024"
+  same "rule.sh 30"    "$(bash rule.sh 30 | cksum)" "2400922059 1024"
+  same "ant.sh 200"    "$(bash ant.sh 200 | cksum)" "3704186611 50"
+  same "ant.sh 11000"  "$(bash ant.sh 11000 | cksum)" "1389340454 1564"
+  for steps in 11000 20000 99999; do
+    w=$(bash ant.sh "$steps" | awk "length > 70 { n++ } END { print n + 0, (NR > 30) }")
+    same "ant.sh $steps: lines that are too wide, more than 30 lines" "$w" "0 0"
+  done
+  same "mirror.sh"     "$(bash mirror.sh | diff - mirror.sh && echo same)" same
+  # Save files of 1.5: finished, in the middle, not there yet
+  try() {
+    printf "%s\n" "version=1.5" "$@" > "$TQ_SAVE"
+    TQ_LEVEL=0 TQ_TASK=1 TQ_SOLVED="" TQ_SKIPPED="" TQ_FLAGS="" TQ_DONE_LEVELS=""
+    TQ_XP=0 TQ_TROPHIES="" TQ_BACK="" TQ_BACK_TASK=""
+    tq_load
+    echo "$TQ_LEVEL/$TQ_TASK/$TQ_SOLVED/$TQ_SKIPPED/$TQ_FLAGS/$TQ_DONE_LEVELS/$TQ_XP/$TQ_TROPHIES/$TQ_OLD_SAVE"
+  }
+  same "save, Level 21 finished" "$(try level=22 task=3 "solved=t20_1 t21_1 t21_11 t22_1" \
+      "flags=FLAG{a-b} FLAG{look-37-percent-then-leap} FLAG{algorithms-to-live-by}" \
+      "levels_done=20 21" xp=900 trophies=algo_sage)" \
+    "22/3/t20_1 t21_1 t21_11 t22_1//FLAG{a-b} FLAG{the-ant-builds-a-road} FLAG{small-rules-big-surprises}/20 21/900/algo_sage/3"
+  same "save, in the middle of Level 21" "$(try level=21 task=9 "solved=t20_1 t21_1 t21_7" "skipped=t21_8 t5_2" \
+      "flags=FLAG{a-b} FLAG{look-37-percent-then-leap}" levels_done=20 xp=700)" \
+    "21/1/t20_1/t5_2/FLAG{a-b}/20/700//3"
+  same "save, before Level 21" "$(try level=8 task=2 solved=t7_1 "flags=FLAG{a-b}" levels_done=7 xp=50)" \
+    "8/2/t7_1//FLAG{a-b}/7/50//0"
+  echo done
+' x "$SRC" 2>&1)
+rm -rf "$tmp"
+if printf '%s\n' "$res" | grep -q "^FAIL"; then
+  printf '%s\n' "$res" | grep "^FAIL" | sed "s/^FAIL/  FAIL /"
+  fails=$((fails + $(printf '%s\n' "$res" | grep -c "^FAIL")))
+elif printf '%s\n' "$res" | grep -q "^done$"; then
+  ok "R47 the programs of Level 21 do what the texts say, and 1.5 saves carry over"
+else bad "R47 could not run the checks: $(printf '%s' "$res" | head -n 3)"; fi
 
 if [ "$fails" = 0 ]; then echo "requirements: PASS"; else echo "requirements: FAIL ($fails)"; fi
 [ "$fails" = 0 ]

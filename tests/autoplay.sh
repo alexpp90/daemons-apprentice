@@ -389,8 +389,8 @@ sc_full() {
            "FLAG CAPTURED: FLAG{walls-within-walls}" "You judged 6 of 6 correctly" \
            "FLAG CAPTURED: FLAG{magic-bytes-never-lie}" \
            "FLAG CAPTURED: FLAG{inodes-entropy-and-diffs}" \
-           "FLAG CAPTURED: FLAG{look-37-percent-then-leap}" \
-           "FLAG CAPTURED: FLAG{algorithms-to-live-by}" \
+           "FLAG CAPTURED: FLAG{the-ant-builds-a-road}" \
+           "FLAG CAPTURED: FLAG{small-rules-big-surprises}" \
            "FLAG CAPTURED: FLAG{caught-the-midnight-breach}" \
            "FLAG CAPTURED: FLAG{blue-team-responder}" \
            "A side quest is open: Portrait of Your Computer" "Side quest S1: 13 of 13 tasks solved" \

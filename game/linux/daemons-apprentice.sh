@@ -33,7 +33,7 @@ if [ -z "${BASH_VERSION:-}" ]; then
   exit 1
 fi
 
-TQ_VERSION="1.5"
+TQ_VERSION="1.6"
 TQ_NAME="THE DAEMON'S APPRENTICE"
 TQ_PG="$HOME/apprentice-playground"
 TQ_SAVE="$HOME/.apprentice-save"
@@ -426,8 +426,39 @@ tq_load() {
     1.0|0.*) TQ_OLD_SAVE=1; TQ_TASK=1; TQ_SOLVED=""; TQ_SKIPPED="" ;;
     1.1) tq_migrate_11; tq_migrate_13; TQ_OLD_SAVE=2 ;;
     1.2|1.3) tq_migrate_13 ;;
+    1.4|1.5) tq_migrate_15 ;;
   esac
   return 0
+}
+
+# Version 1.6 has a new Level 21 (The Cabinet of Tiny Programs) in the place
+# of the old one. Whoever finished the old one keeps it as finished, with its
+# two flags under their new names. Whoever was in the middle of it starts the
+# new one at its first task. XP and trophies stay as they are.
+tq_migrate_15() {
+  local list out x
+  if tq_has "$TQ_DONE_LEVELS" 21; then
+    TQ_OLD_SAVE=3
+    out=""
+    for x in $TQ_FLAGS; do
+      case "$x" in
+        *look-37-percent*)       x="FLAG{the-ant-builds-a-road}" ;;
+        *algorithms-to-live-by*) x="FLAG{small-rules-big-surprises}" ;;
+      esac
+      out=$(tq_add "$out" "$x")
+    done
+    TQ_FLAGS=$out
+    return 0
+  fi
+  if [ "$TQ_LEVEL" = 21 ]; then TQ_TASK=1; TQ_OLD_SAVE=3; fi
+  [ "$TQ_BACK" = 21 ] && TQ_BACK_TASK=1
+  for list in TQ_SOLVED TQ_SKIPPED TQ_FLAGS; do
+    out=""
+    for x in $(eval "printf '%s' \"\$$list\""); do
+      case "$x" in t21_*|*look-37-percent*|*algorithms-to-live-by*) ;; *) out="${out:+$out }$x" ;; esac
+    done
+    eval "$list=\$out"
+  done
 }
 
 # Version 1.4 grouped the levels into rated chapters and moved Glass Rooms &
@@ -810,17 +841,17 @@ tq_cheat_entry() {
     t20_9) echo 'gzip -c pattern.txt \| wc -c|Repeating patterns compress dramatically' ;;
     t20_10) echo 'gzip -c random.bin \| wc -c|High-entropy randomness cannot be compressed' ;;
     t20_11) echo 'diff -u v1.txt v2.txt|Unified diff: how Git tracks changes line by line' ;;
-    t21_1) echo 'bash search_demo.sh linear KEY|Linear scan O(n): checks items one by one' ;;
-    t21_2) echo 'bash search_demo.sh binary KEY|Binary search O(log n): halves work each step' ;;
-    t21_3) echo 'bash cache_sim.sh fifo|FIFO cache evicts oldest item even if still hot' ;;
-    t21_4) echo 'bash cache_sim.sh lru|LRU cache keeps recently used items (higher hits)' ;;
-    t21_5) echo 'bash sched_sim.sh fifo|FIFO scheduling: one huge job stalls short ones' ;;
-    t21_6) echo 'bash sched_sim.sh sjf|Shortest Job First cuts average wait time sharply' ;;
-    t21_7) echo 'bash stopping_sim.sh|37% rule (1/e): look first, then leap on the best' ;;
-    t21_8) echo 'bash bandit_sim.sh|Explore early, exploit late (multi-armed bandit)' ;;
-    t21_9) echo 'bash backoff_sim.sh|Exponential backoff: double wait after each retry' ;;
-    t21_10) echo 'bash overfit_demo.sh|Occam'\''s razor: simpler models beat overfitting' ;;
-    t21_11) echo 'Algorithms to Live By quiz|Match real-world and OS problems to algorithms' ;;
+    t21_1) echo 'cat hail.sh|Read a program to the last line before you run it' ;;
+    t21_2) echo 'bash hail.sh 6|Hailstone numbers: halve, or times 3 plus 1' ;;
+    t21_3) echo 'bash hail.sh 27 \| wc -l|Count the lines a program prints' ;;
+    t21_4) echo 'bash rule.sh 90|A world in one number (0 to 255)' ;;
+    t21_5) echo 'bash rule.sh 30|Same program, other number: order turns wild' ;;
+    t21_6) echo 'bash ant.sh 200|An ant with two rules: only a scribble' ;;
+    t21_7) echo 'bash ant.sh 11000|The same ant, more time: it builds a road' ;;
+    t21_8) echo 'cat mirror.sh|A program that carries its own plan' ;;
+    t21_9) echo 'bash mirror.sh|A quine: a program that prints itself' ;;
+    t21_10) echo 'bash X.sh \| diff - FILE|Compare output with a file (- is the pipe); silence = same' ;;
+    t21_11) echo 'read, guess, then run|Reading has a limit: keep a wall and Ctrl-C ready' ;;
     t22_1) echo 'find . -maxdepth 3 \| sort|Triage: list every file including hidden dotfiles' ;;
     t22_2) echo 'grep '\''\.\.'\'' logs/access.log|Hunt path-traversal probes in web logs' ;;
     t22_3) echo 'file web/uploads/logo.png|Catch a disguised webshell by its magic bytes' ;;
@@ -961,7 +992,7 @@ tq_rank_tag() {
   local x=${1:-$TQ_XP}
   if   [ "$x" -ge 5500 ]; then echo "PID 1"
   elif [ "$x" -ge 4200 ]; then echo "chmod 600"
-  elif [ "$x" -ge 3000 ]; then echo "O(log n)"
+  elif [ "$x" -ge 3000 ]; then echo "3n + 1"
   elif [ "$x" -ge 2000 ]; then echo "/proc"
   elif [ "$x" -ge 1200 ]; then echo "#!/bin/bash"
   elif [ "$x" -ge 600  ]; then echo "| awk"
@@ -1016,9 +1047,9 @@ tq_trophy_info() {
     hacker_eye:name)    echo "White Hat" ;;
     hacker_eye:desc)    echo "Captured 10 or more security flags." ;;
     hacker_eye:clue)    echo "Capture 10 flags along your journey." ;;
-    algo_sage:name)     echo "Algorithms to Live By" ;;
-    algo_sage:desc)     echo "Mastered Chapter 7: How Computers Think." ;;
-    algo_sage:clue)     echo "Complete Level 21 (Algorithms to Live By)." ;;
+    algo_sage:name)     echo "Keeper of the Cabinet" ;;
+    algo_sage:desc)     echo "Opened all four drawers of Pid1's cabinet." ;;
+    algo_sage:clue)     echo "Complete Level 21 (The Cabinet of Tiny Programs)." ;;
     blue_team:name)     echo "Midnight Responder" ;;
     blue_team:desc)     echo "Contained the 2:00 AM breach in Level 22." ;;
     blue_team:clue)     echo "Complete Level 22 (The Midnight Breach)." ;;
@@ -2359,7 +2390,7 @@ tq_chapter() {
     6:title)  echo "Real-World Pentesting & Defense" ;;
     6:rating) echo "Advanced" ;;
     6:levels) echo "16 17 18 19" ;;
-    7:title)  echo "Algorithms & How Computers Think" ;;
+    7:title)  echo "How Computers Think" ;;
     7:rating) echo "Intermediate" ;;
     7:levels) echo "20 21" ;;
     8:title)  echo "Blue Team Incident Response" ;;
@@ -2913,6 +2944,12 @@ level ($TQ_LEVEL) and your flags; the level starts at its first task."
     tq_say "Welcome back! The game was updated: two new levels, 8 (The Editor) and
 9 (Building Blocks), lead up to scripts.
 Saved progress: level $TQ_LEVEL, task $TQ_TASK."
+  elif [ "$loaded" = 1 ] && [ "${TQ_OLD_SAVE:-0}" = 3 ]; then
+    tq_say "Welcome back! Level 21 is new: **$(tq_L21 title)**."
+    if tq_has "$TQ_DONE_LEVELS" 21; then
+      tq_say "You keep the level as finished. To play the new one: **l**, then 21."
+    fi
+    tq_say "Saved progress: $(tq_lname_lc "$TQ_LEVEL"), task $TQ_TASK."
   elif [ "$loaded" = 1 ]; then
     tq_say "Welcome back! Saved progress: $(tq_lname_lc "$TQ_LEVEL"), task $TQ_TASK."
     [ "$TQ_XP" -gt 0 ] && tq_dim "Rank: $(tq_rank_name) ($TQ_XP XP) | Trophies: $(tq_count "$TQ_TROPHIES")/$(tq_count "$TQ_ALL_TROPHIES")"
@@ -7401,8 +7438,8 @@ You decoded a "secret", fell for (and fixed) a fake command, read an
 installer before running it, judged commands an AI proposed, found
 instructions hidden for an AI, and solved the mission with one pipeline.
 ---
-That is the job when an AI works on your computer: **read first, then
-allow.** You can do that now.
+That is the job when an AI works on your computer:
+**read first, then allow.** You can do that now.
 EOF
 ;;
 explore)
@@ -12268,573 +12305,438 @@ how) echo "diff -u v1.txt v2.txt showed the line-by-line delta and FLAG{inodes-e
 esac; }
 
 # ===========================================================================
-#  LEVEL 21: Algorithms to Live By (Chapter 7: How Computers Think)
+#  LEVEL 21: The Cabinet of Tiny Programs (Chapter 7: How Computers Think)
 # ===========================================================================
+# Four programs of a few lines. The player reads each one, guesses, and runs
+# it. Reading comes first, and it has a limit: that is what the level shows.
 
-tq_setup_algolab() {
-  local d="$TQ_PG/algolab"
+tq_setup_cabinet() {
+  local d="$TQ_PG/cabinet"
   mkdir -p "$d"
-  if [ ! -f "$d/.made" ]; then
-    awk 'BEGIN{
-      for (i = 1; i <= 8192; i++) printf "user-%04d\n", i
-    }' > "$d/phonebook_sorted.txt"
-    awk 'BEGIN{
-      # Deterministic full-period permutation of 1..8192 (coprime step 3137)
-      x = 1
-      for (i = 1; i <= 8192; i++) {
-        printf "user-%04d\n", x
-        x = ((x + 3136) % 8192) + 1
-      }
-    }' > "$d/phonebook_unsorted.txt"
-
-    cat > "$d/search_demo.sh" <<'EOF'
-#!/bin/sh
-mode=$1; key=$2
-if [ "$mode" = linear ]; then
-  awk -v k="$key" '{
-    steps++
-    if ($0 == k) {
-      printf "Linear scan O(n): found %s in %d steps (checked one by one)\n", k, steps
-      exit 0
-    }
-  } END { if (NR == steps) print "Not found" }' phonebook_unsorted.txt
-elif [ "$mode" = binary ]; then
-  awk -v k="$key" '
-    { a[NR] = $0 }
-    END {
-      lo = 1; hi = NR; steps = 0
-      while (lo <= hi) {
-        mid = int((lo + hi) / 2); steps++
-        printf "  step %2d: check line %4d -> %s\n", steps, mid, a[mid]
-        if (a[mid] == k) {
-          printf "Binary search O(log n): found %s in just %d steps!\n", k, steps
-          exit 0
-        } else if (a[mid] < k) { lo = mid + 1 } else { hi = mid - 1 }
-      }
-    }' phonebook_sorted.txt
-else
-  echo "Usage: bash search_demo.sh linear|binary user-7331"
-fi
+  # Up to 9 digits: the highest number on the way still fits into 64 bits.
+  [ -f "$d/hail.sh" ] || cat > "$d/hail.sh" <<'EOF'
+# Even? Take half. Odd? Times 3, plus 1. Stop at 1.
+n=$1
+case $n in ''|0*|*[!0-9]*|??????????*)
+  echo "Give me a number from 1 to 999999999."; exit 1 ;;
+esac
+echo "$n"
+while [ "$n" != 1 ]; do
+  if [ $((n % 2)) = 0 ]; then n=$((n / 2)); else n=$((n * 3 + 1)); fi
+  echo "$n"
+done
 EOF
-
-    cat > "$d/access_trace.txt" <<'EOF'
-notes
-mail
-notes
-code
-mail
-notes
-browser
-code
-notes
-mail
-music
-notes
-code
-mail
-notes
-photo
-code
-notes
-mail
-code
-EOF
-
-    cat > "$d/cache_sim.sh" <<'EOF'
-#!/bin/sh
-policy=$1
-awk -v pol="$policy" '
-  BEGIN { cap = 4; hits = 0; misses = 0; n = 0 }
-  {
-    item = $1; found = 0
-    for (i = 1; i <= n; i++) {
-      if (slot[i] == item) { found = i; break }
-    }
-    if (found > 0) {
-      hits++
-      if (pol == "lru") {
-        for (j = found; j < n; j++) slot[j] = slot[j + 1]
-        slot[n] = item
-      }
-    } else {
-      misses++
-      if (n < cap) { n++; slot[n] = item }
-      else {
-        for (j = 1; j < cap; j++) slot[j] = slot[j + 1]
-        slot[cap] = item
-      }
-    }
+  [ -f "$d/rule.sh" ] || cat > "$d/rule.sh" <<'EOF'
+# Each new cell looks up at three old ones: left, middle, right.
+# The 8 bits of the rule say which of the 8 cases make a new #.
+awk -v rule="${1:-90}" -v rows="${2:-16}" 'BEGIN {
+  old[32] = 1
+  for (i = 0; i < 8; i++) { on[i] = rule % 2; rule = int(rule / 2) }
+  while (rows-- > 0) {
+    line = ""
+    for (x = 1; x <= 63; x++) line = line (old[x] ? "#" : " ")
+    print line
+    for (x = 1; x <= 63; x++)
+      new[x] = on[4 * old[x-1] + 2 * old[x] + old[x+1]]
+    for (x = 1; x <= 63; x++) old[x] = new[x]
   }
-  END {
-    tot = hits + misses
-    printf "Policy %-4s (4-slot cache): %d hits, %d misses -> %d%% hit rate\n",
-      toupper(pol), hits, misses, int((hits * 100) / tot)
-  }' access_trace.txt
-EOF
-
-    cat > "$d/tasks.csv" <<'EOF'
-big_video_render 45
-quick_reply 2
-check_alarm 1
-write_report 30
-sign_form 3
-pay_bill 5
-EOF
-
-    cat > "$d/sched_sim.sh" <<'EOF'
-#!/bin/sh
-mode=$1
-if [ "$mode" = sjf ]; then
-  sort -k2,2n tasks.csv
-else
-  cat tasks.csv
-fi | awk -v m="$mode" '
-  BEGIN { clock = 0; total_wait = 0; n = 0 }
-  {
-    n++; name = $1; dur = $2
-    wait = clock; total_wait += wait; clock += dur
-    printf "  %-18s duration %2dm  | waited %2dm\n", name, dur, wait
-  }
-  END {
-    printf "Schedule %-4s -> average wait per task: %.1f minutes\n", toupper(m), total_wait / n
-  }'
-EOF
-
-    cat > "$d/stopping_sim.sh" <<'EOF'
-#!/bin/sh
-awk 'BEGIN {
-  n = 50; trials = 200; cut = int(n / 2.71828)
-  rand_best = 0; rule_best = 0; rule_top5 = 0
-  s = 1337
-  for (t = 1; t <= trials; t++) {
-    for (i = 1; i <= n; i++) a[i] = i
-    for (i = n; i >= 2; i--) {
-      s = (s * 1103515245 + 12345) % 2147483648
-      j = (s % i) + 1
-      tmp = a[i]; a[i] = a[j]; a[j] = tmp
-    }
-    if (a[1] == n) rand_best++
-    best_seen = 0
-    for (i = 1; i <= cut; i++) if (a[i] > best_seen) best_seen = a[i]
-    pick = a[n]
-    for (i = cut + 1; i <= n; i++) {
-      if (a[i] > best_seen) { pick = a[i]; break }
-    }
-    if (pick == n) rule_best++
-    if (pick >= n - 4) rule_top5++
-  }
-  printf "200 apartment hunts (50 flats each, look at first %d = 37%%):\n", cut
-  printf "  Pick the first flat (no looking): %d%% got the #1 flat\n", int(rand_best * 100 / trials)
-  printf "  37%% Rule (look, then leap):       %d%% got the #1 flat (%d%% got top 5!)\n",
-    int(rule_best * 100 / trials), int(rule_top5 * 100 / trials)
-  print  "  FLAG{look-37-percent-then-leap}"
 }'
 EOF
-
-    cat > "$d/bandit_sim.sh" <<'EOF'
-#!/bin/sh
-awk 'BEGIN {
-  # True quality scores of 4 restaurants (out of 10):
-  q[1] = 5; q[2] = 6; q[3] = 9; q[4] = 4
-  nights = 100
-  # Pure exploit: stick to restaurant #1 forever
-  exploit_score = q[1] * nights
-  # Explore first 16 nights (4 each), then exploit the winner (#3)
-  explore_score = (q[1] + q[2] + q[3] + q[4]) * 4 + q[3] * (nights - 16)
-  printf "100 Friday nights across 4 restaurants (best is #3 = 9/10):\n"
-  printf "  Always exploit #1 (never try new): %d points\n", exploit_score
-  printf "  Explore early, then exploit best:  %d points (+%d better!)\n",
-    explore_score, explore_score - exploit_score
-  print  "  Rule: explore early when time is long; exploit when time is short."
-}'
-EOF
-
-    cat > "$d/backoff_sim.sh" <<'EOF'
-#!/bin/sh
-awk 'BEGIN {
-  print "Exponential backoff (wait doubles after each collision or bad login):"
-  w = 1; tot = 0
-  for (i = 1; i <= 10; i++) {
-    tot += w
-    printf "  attempt %2d fails -> wait %4ds  (cumulative: %4ds)\n", i, w, tot
-    w = w * 2
+  [ -f "$d/ant.sh" ] || cat > "$d/ant.sh" <<'EOF'
+# White square: paint it black, turn right, one step ahead.
+# Black square: paint it white, turn left, one step ahead.
+awk -v steps="${1:-200}" -v ink=" '.:" 'BEGIN {
+  x = 0; y = 0; dx = 0; dy = -1; if (steps > 99999) steps = 99999
+  while (steps-- > 0) {
+    if (black[x, y]) { black[x, y] = 0; t = dx; dx = dy; dy = -t }
+    else             { black[x, y] = 1; t = dx; dx = -dy; dy = t }
+    x += dx; y += dy
+    if (x < x1) x1 = x; if (x > x2) x2 = x
+    if (y < y1) y1 = y; if (y > y2) y2 = y
   }
-  printf "Just 10 failed tries = %d seconds (~17 min): stops gridlock & brute force!\n", tot
+  # The rest draws the floor, two squares in each character.
+  if (x2 > x1 + 69) x2 = x1 + 69
+  if (y2 > y1 + 59) y1 = y2 - 59
+  for (y = y1; y <= y2; y += 2) {
+    line = ""
+    for (x = x1; x <= x2; x++)
+      line = line substr(ink, 1 + black[x, y] + 2 * black[x, y+1], 1)
+    print line
+  }
 }'
 EOF
+  [ -f "$d/mirror.sh" ] || tq_write_mirror
+}
 
-    cat > "$d/overfit_demo.sh" <<'EOF'
-#!/bin/sh
-cat <<'OUT'
-Predicting tomorrow's coffee shop crowd (past week vs. next week):
-
-  Model                          Past data (train)   Next week (new!)
-  -----------------------------  -----------------   ----------------
-  Simple rule (2 factors)               88%                86%   <-- WINS
-  Overfitted rule (30 quirks)          100%                54%   <-- FAILS
-
-Why? The 30-quirk model memorized last week's random noise (rain, a bus
-delay). Occam's razor: simpler models generalize when the future is noisy.
-OUT
+tq_write_mirror() {
+  cat > "$TQ_PG/cabinet/mirror.sh" <<'EOF'
+q="'"
+s='q="%s"
+s=%s%s%s
+printf "$s\\n" "$q" "$q" "$s" "$q"'
+printf "$s\n" "$q" "$q" "$s" "$q"
 EOF
-    : > "$d/.made"
-  fi
+}
+
+# How many steps the player gave the ant (0 if the line does not say).
+tq_ant_steps() {
+  local n
+  n=$(printf '%s\n' "$TQ_LINE" | sed -n 's/.*ant\.sh  *\([0-9][0-9]*\).*/\1/p' | cut -c1-9)
+  echo "${n:-0}"
 }
 
 tq_L21() { case $1 in
-title) echo "Algorithms to Live By" ;;
+title) echo "The Cabinet of Tiny Programs" ;;
 tasks) echo "t21_1 t21_2 t21_3 t21_4 t21_5 t21_6 t21_7 t21_8 t21_9 t21_10 t21_11" ;;
-setup) tq_setup_algolab; cd "$TQ_PG/algolab" || return ;;
+setup) tq_setup_cabinet; cd "$TQ_PG/cabinet" || return ;;
 intro)
-  tq_banner "LEVEL 21" "ALGORITHMS TO LIVE BY"
-  tq_pid1 5 map
+  tq_banner "LEVEL 21" "THE CABINET OF TINY PROGRAMS"
+  tq_pid1 5 lens
   tq_art <<'ART'
 
-      [ Search vs Sort ]  [ LRU Desk Cache ]  [ Shortest Job First ]
-      [  The 37% Rule  ]  [ Explore/Exploit ]  [ Exponential Backoff ]
+      .-------------.-------------.-------------.-------------.
+      |   hail.sh   |   rule.sh   |   ant.sh    |  mirror.sh  |
+      |     (o)     |     (o)     |     (o)     |     (o)     |
+      '-------------'-------------'-------------'-------------'
 ART
   echo
-  tq_max "Computers face the exact same dilemmas humans do: messy desks," \
-         "to-do lists, picking an apartment, choosing a restaurant." \
-         "Let's run real experiments and see how CS solves life itself!"
+  tq_max "I've been awake since this computer started. Quiet nights are" \
+         "long, so I collect things. Not stamps: **tiny programs** that" \
+         "surprised me. Four drawers. You can read every line in them." \
+         "And I bet they surprise you anyway."
   ;;
 outro) cat <<'EOF'
-You saw binary search crush 8,192 items in 13 steps, proved why a messy
-LRU stack beats FIFO, slashed wait times with Shortest Job First, ran
-the 37% Optimal Stopping rule, compared Explore vs. Exploit, timed
-Exponential Backoff, and saw why simpler models beat overfitting.
+Four programs, a few lines each: numbers that climb before they fall, a
+world inside one number, an ant that builds a road, and a program that
+prints itself. You read them first, and they surprised you anyway.
 ---
-Next time you face a messy closet, a crowded inbox, or a big choice,
-remember: Linux kernels and computer scientists already solved it!
+So the apprentice's rule has a second half. **Read before you run.** And
+because reading has a limit, keep a wall around what you don't trust and
+a finger near Ctrl-C.
 EOF
 ;;
 explore)
-  echo 'Look at your real messy desk or downloads folder: sorting by last-used (`ls -tu`) IS an LRU cache!'
-  echo 'Read *Algorithms to Live By* by Brian Christian & Tom Griffiths for even deeper stories behind these rules.' ;;
+  echo 'There are 256 worlds in `rule.sh`. Visit `bash rule.sh 110`, `150` or `73`, or a taller one: `bash rule.sh 90 32`.'
+  echo 'One start below 100 keeps `hail.sh` busy for even longer than 27 does. Can you find it?' ;;
 esac; }
 
 t21_1() { case $1 in
-title) echo "Search vs. Sort: linear scan" ;;
-card) tq_card "SHOULD YOU SORT YOUR BOOKSHELF?" <<'EOF'
-Sorting takes effort up front. Searching an unsorted pile means checking
-one item after another: **linear search**, written `O(n)`. If you have
-8,192 entries, finding one takes thousands of checks.
+title) echo "Drawer 1: read it first" ;;
+card) tq_card "THE RULE OF THE CABINET" <<'EOF'
+**Read it, guess, then run it.** You know the first part by now. Here
+every program is short enough to read to the last line.
 EOF
 ;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-`search_demo.sh` searches a phonebook of 8,192 users. First, search the
-**unsorted** phonebook linearly for `user-7331`:
+The first drawer holds a game with numbers. Read it:
 
-      `bash search_demo.sh linear user-7331`
+      `cat hail.sh`
 
-  `linear`     scan line by line from top to bottom
-  `user-7331`  the entry we are looking for
+  even number   take half of it
+  odd number    times 3, plus 1
+  at 1          stop
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Linear scan O(n)" && tq_out_has "user-7331" && return 0
+  tq_line_has "hail.sh" && tq_out_has "Times 3, plus 1" && return 0
   return 1 ;;
-hint1) echo 'bash search_demo.sh linear user-7331.' ;;
-hint2) echo 'Type `bash search_demo.sh linear user-7331`.' ;;
-solution) echo 'bash search_demo.sh linear user-7331' ;;
-fact) echo 'Thousands of steps for one lookup! Double the list, double the wait.' ;;
-how) echo "search_demo.sh ran a linear O(n) scan for user-7331" ;;
+hint1) echo 'cat shows a file. The file is hail.sh.' ;;
+hint2) echo 'Type `cat hail.sh`.' ;;
+solution) echo 'cat hail.sh' ;;
+fact) echo 'Two rules and a stop sign. Nothing hidden.
+So now we know what it does. Right?' ;;
+how) echo "hail.sh was read" ;;
 esac; }
 
 t21_2() { case $1 in
-title) echo "Cut the problem in half: Binary Search" ;;
-card) tq_card "THE MAGIC OF O(log n)" <<'EOF'
-If the list is **sorted**, check the exact middle. Too high? Throw away
-the whole second half in one move! Halving 8,192 takes at most 13 steps
-(`2^13 = 8,192`). All 8 billion humans on Earth? Only 33 steps!
-EOF
-;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Let it hail" ;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Now find the exact same `user-7331` in the **sorted** phonebook using
-binary search:
+Play it in your head with 6. Half of it is 3. That's odd, so 10. Then 5,
+and then? Let the computer finish:
 
-      `bash search_demo.sh binary user-7331`
+      `bash hail.sh 6`
 
-Watch each midpoint cut the remaining list in half!
+  `6`   the number to start with
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Binary search O(log n)" && tq_out_has "user-7331" && return 0
+  tq_ran bash && tq_succ && tq_line_has "hail.sh" && tq_out_re '^1$' && return 0
   return 1 ;;
-hint1) echo 'Replace linear with binary.' ;;
-hint2) echo 'Type `bash search_demo.sh binary user-7331`.' ;;
-solution) echo 'bash search_demo.sh binary user-7331' ;;
-fact) echo 'Life rule: only pay the cost to sort a shelf or inbox
-if you will search it often!' ;;
-how) echo "search_demo.sh found user-7331 via O(log n) binary search" ;;
+hint1) echo 'bash runs the script. The number comes after its name.' ;;
+hint2) echo 'Type `bash hail.sh 6`.' ;;
+solution) echo 'bash hail.sh 6' ;;
+fact) echo 'Up, down, up, and then it drops to 1, like a hailstone in a storm
+cloud. These are called **hailstone numbers**.' ;;
+how) echo "hail.sh ran and came down to 1" ;;
 esac; }
 
 t21_3() { case $1 in
-title) echo "CPU Cache & your messy desk: FIFO" ;;
-card) tq_card "LIMITED FAST SPACE: CACHING" <<'EOF'
-Your CPU has tiny ultra-fast cache and huge slower RAM. Your desk and
-closet have the same problem: limited space within arm's reach! When
-space is full, which item should you evict?
-EOF
-;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Guess first: 27" ;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-`cache_sim.sh` replays 20 real app opens (`access_trace.txt`) through a
-4-slot cache. First test **FIFO** (First-In, First-Out -- evict whatever
-arrived earliest):
+If you start at 26, the program prints 11 lines. How many for 27? You
+have read the program, so make a guess. Then count:
 
-      `bash cache_sim.sh fifo`
+      `bash hail.sh 27 | wc -l`
+
+  `27`        the number to start with
+  `| wc -l`   count the lines instead of showing them
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Policy FIFO" && return 0
+  tq_ran wc && tq_line_has "hail.sh" && tq_line_has 27 && tq_out_has 112 && return 0
   return 1 ;;
-hint1) echo 'bash cache_sim.sh fifo.' ;;
-hint2) echo 'Type `bash cache_sim.sh fifo`.' ;;
-solution) echo 'bash cache_sim.sh fifo' ;;
-fact) echo 'FIFO kicks out your favorite notebook just because
-it has been on the desk longest!' ;;
-how) echo "cache_sim.sh simulated FIFO eviction on access_trace.txt" ;;
+hint1) echo 'Run hail.sh with 27 and send it through a pipe into wc -l.' ;;
+hint2) echo 'Type `bash hail.sh 27 | wc -l`.' ;;
+solution) echo 'bash hail.sh 27 | wc -l' ;;
+fact) echo '112 lines, and up to 9232 on the way! Does every start come down to 1?
+More than 2 billion trillion were tried, and all did. Why? Nobody knows.' ;;
+how) echo "hail.sh 27 was counted: 112 lines" ;;
 esac; }
 
 t21_4() { case $1 in
-title) echo "LRU beats FIFO (the Noguchi desk)" ;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Drawer 2: a world in one number" ;;
+card) tq_card "EIGHT ANSWERS ARE ONE NUMBER" <<'EOF'
+Take a row of cells, each one `#` or empty. In the next row, every cell
+looks **up** at three old ones: left, middle, right. That makes 8 cases.
+Should there be a `#`? Eight times yes or no is 8 bits, so **one number**
+from 0 to 255. Each number is a world of its own.
+EOF
+;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Now test **LRU** (Least Recently Used -- every time you use an item,
-put it back on top of the pile, and evict the dusty bottom):
+`rule.sh` starts with a single `#` and draws 16 rows. Look inside first if
+you like (`cat rule.sh`). Then visit world number 90:
 
-      `bash cache_sim.sh lru`
+      `bash rule.sh 90`
 
-Compare the hit rate against FIFO!
+  `90`   here it means: a new `#` only where left and right differ
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Policy LRU" && return 0
+  tq_ran bash && tq_succ && tq_line_has "rule.sh" && tq_out_has "# # # # # # # # # # # # # # # #" && return 0
+  tq_line_has "rule.sh" && tq_ran bash && tq_fb "A world, but another one. Visit number 90."
   return 1 ;;
-hint1) echo 'bash cache_sim.sh lru.' ;;
-hint2) echo 'Type `bash cache_sim.sh lru`.' ;;
-solution) echo 'bash cache_sim.sh lru' ;;
-fact) echo 'Linux page cache, browsers, and the Noguchi desk all
-use LRU: recent use predicts next use!' ;;
-how) echo "cache_sim.sh showed LRU outperforming FIFO" ;;
+hint1) echo 'Run rule.sh with bash and give it the number 90.' ;;
+hint2) echo 'Type `bash rule.sh 90`.' ;;
+solution) echo 'bash rule.sh 90' ;;
+fact) echo 'Triangles made of triangles made of triangles. The word "triangle"
+is nowhere in the program.' ;;
+how) echo "rule.sh drew rule 90" ;;
 esac; }
 
 t21_5() { case $1 in
-title) echo "Scheduling: why queues stall" ;;
-card) tq_card "SCHEDULING A CPU (AND YOUR DAY)" <<'EOF'
-An operating system juggles hundreds of programs on a handful of CPU
-cores. Put a 45-minute task in front of five 2-minute tasks, and every
-quick task sits waiting for 45 minutes!
-EOF
-;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Same program, other number" ;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-`sched_sim.sh` runs the 6 tasks in `tasks.csv`. First run them in
-arrival order (**FIFO**):
+World 90 was tidy. Change the number, and nothing else:
 
-      `bash sched_sim.sh fifo`
+      `bash rule.sh 30`
 
-Look at the average wait time per task!
+Compare the left edge with the middle. Where do you find a pattern?
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Schedule FIFO" && return 0
+  tq_ran bash && tq_succ && tq_line_has "rule.sh" && tq_out_has "## ####  ######" && return 0
+  tq_line_has "rule.sh" && tq_ran bash && tq_fb "A world, but another one. Visit number 30."
   return 1 ;;
-hint1) echo 'bash sched_sim.sh fifo.' ;;
-hint2) echo 'Type `bash sched_sim.sh fifo`.' ;;
-solution) echo 'bash sched_sim.sh fifo' ;;
-fact) echo 'A 1-minute alarm check waited 47 minutes behind a 45-minute render!' ;;
-how) echo "sched_sim.sh simulated FIFO scheduling on tasks.csv" ;;
+hint1) echo 'The same command as before, with 30 instead of 90.' ;;
+hint2) echo 'Type `bash rule.sh 30`.' ;;
+solution) echo 'bash rule.sh 30' ;;
+fact) echo 'Stripes on the left, chaos in the middle, and no dice anywhere. World 30
+was used to make random numbers. A sea snail wears a similar shell.' ;;
+how) echo "rule.sh drew rule 30" ;;
 esac; }
 
 t21_6() { case $1 in
-title) echo "Shortest Job First & avoiding thrashing" ;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Drawer 3: one ant, two rules" ;;
+card) tq_card "THE ANT" <<'EOF'
+An ant sits on an endless white floor. Its whole life is two rules:
+**White square?** Paint it black, turn right, one step ahead.
+**Black square?** Paint it white, turn left, one step ahead.
+EOF
+;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Now sort by duration and run **SJF** (Shortest Job First -- clear the
-quickest tasks first):
+The first lines of `ant.sh` are these two rules. The rest draws the floor.
+Let the ant walk 200 steps:
 
-      `bash sched_sim.sh sjf`
+      `bash ant.sh 200`
 
-Watch the average wait time plummet!
+  `200`   how many steps
+In the picture, `'` is a black square on top, `.` one below, `:` both.
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Schedule SJF" && return 0
+  tq_ran bash && tq_succ && tq_line_has "ant.sh" && tq_out_any && return 0
   return 1 ;;
-hint1) echo 'bash sched_sim.sh sjf.' ;;
-hint2) echo 'Type `bash sched_sim.sh sjf`.' ;;
-solution) echo 'bash sched_sim.sh sjf' ;;
-fact) echo 'OS lesson for humans: switching tasks every 2 minutes
-causes **thrashing** -- all overhead, zero progress!' ;;
-how) echo "sched_sim.sh showed SJF cutting average wait time sharply" ;;
+hint1) echo 'Run ant.sh with bash and give it a number of steps.' ;;
+hint2) echo 'Type `bash ant.sh 200`.' ;;
+solution) echo 'bash ant.sh 200' ;;
+fact) echo 'A scribble. After 1,000 steps: a bigger scribble. After 5,000: bigger
+still. Surely it goes on like that?' ;;
+how) echo "the ant walked and ant.sh drew its floor" ;;
 esac; }
 
 t21_7() { case $1 in
-title) echo "Optimal Stopping: the 37% Rule" ;;
-card) tq_card "WHEN TO STOP LOOKING AND LEAP" <<'EOF'
-Hunting for an apartment, a parking spot, or a hire: once you pass on
-an option, it's gone. Math proves the optimal rule: **reject the first
-37% (`1/e`) just to learn the market, then pick the very first option
-better than all you saw before.**
-EOF
-;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Give the ant more time" ;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Run 200 simulated apartment hunts (50 flats each) comparing blind
-picking against the 37% Rule:
+What will the floor look like after 11,000 steps? Make a guess first.
+Then look at the bottom left:
 
-      `bash stopping_sim.sh`
+      `bash ant.sh 11000`
 EOF
 ;;
 check)
-  if tq_ran bash && tq_succ && tq_out_has "FLAG{look-37-percent-then-leap}"; then
-    tq_flag "FLAG{look-37-percent-then-leap}"
-    return 0
+  if tq_ran bash && tq_succ && tq_line_has "ant.sh" && tq_out_any; then
+    if [ "$(tq_ant_steps)" -ge 10700 ]; then
+      tq_flag "FLAG{the-ant-builds-a-road}"
+      return 0
+    fi
+    tq_fb "Still a scribble. The ant needs more time: 11000 steps."
   fi
   return 1 ;;
-hint1) echo 'bash stopping_sim.sh.' ;;
-hint2) echo 'Type `bash stopping_sim.sh`.' ;;
-solution) echo 'bash stopping_sim.sh' ;;
-fact) echo '37% chance of the single #1 flat out of 50 --
-and over 70% chance of a top-5 flat!' ;;
-how) echo "stopping_sim.sh proved the 37% rule and printed FLAG{look-37-percent-then-leap}" ;;
+hint1) echo 'The same command as before, with 11000 steps.' ;;
+hint2) echo 'Type `bash ant.sh 11000`.' ;;
+solution) echo 'bash ant.sh 11000' ;;
+fact) echo 'A road! After about 10,000 steps of mess the ant builds it, straight on,
+for ever. Neither of its two rules says anything about a road.' ;;
+how) echo "the ant walked at least 10700 steps and built its road" ;;
 esac; }
 
 t21_8() { case $1 in
-title) echo "Explore vs. Exploit" ;;
-card) tq_card "FAVORITE RESTAURANT OR NEW PLACE?" <<'EOF'
-Every choice trades off **exploring** (gathering information for later)
-against **exploiting** (enjoying the best thing you already know).
-The key variable is **time left**: explore in a new city; exploit on
-your final night!
+title) echo "Drawer 4: the mirror" ;;
+card) tq_card "CAN A PROGRAM PRINT ITSELF?" <<'EOF'
+Every character of its own text, without opening its own file. Sounds
+impossible: it would have to contain its whole text, and in there its
+whole text again, and so on, for ever. Somebody found a way out.
 EOF
 ;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+prep) tq_setup_cabinet; tq_write_mirror; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Run the 100-night restaurant simulation (`bandit_sim.sh`) to compare
-never exploring against exploring early and then exploiting:
+Five lines are enough. They look odd, so take your time:
 
-      `bash bandit_sim.sh`
+      `cat mirror.sh`
+
+  `s='...'`   a plan of the whole program, with holes (`%s`) in it
+  `printf`    prints the plan and fills the holes, one after the other
+  `"$s"`      goes into one of the holes: the plan itself
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Explore early" && return 0
+  tq_line_has "mirror.sh" && tq_out_has 'printf "$s' && return 0
   return 1 ;;
-hint1) echo 'bash bandit_sim.sh.' ;;
-hint2) echo 'Type `bash bandit_sim.sh`.' ;;
-solution) echo 'bash bandit_sim.sh' ;;
-fact) echo 'The same multi-armed bandit math powers clinical
-trials, A/B tests, and AI agents!' ;;
-how) echo "bandit_sim.sh compared pure exploit vs explore-then-exploit" ;;
+hint1) echo 'cat shows a file. The file is mirror.sh.' ;;
+hint2) echo 'Type `cat mirror.sh`.' ;;
+solution) echo 'cat mirror.sh' ;;
+fact) echo 'The way out: use one text twice, as a plan to follow and as a text to
+copy. The cells in your body do the same with their DNA.' ;;
+how) echo "mirror.sh was read" ;;
 esac; }
 
 t21_9() { case $1 in
-title) echo "Exponential Backoff: polite networks" ;;
-card) tq_card "HOW THE INTERNET AVOIDS GRIDLOCK" <<'EOF'
-When two computers talk at once on a shared network, packets collide.
-No referee exists! Solution: **exponential backoff** -- wait 1s, then
-2s, 4s, 8s... doubling after every failure. Login screens use the exact
-same trick to stop password brute-forcing!
-EOF
-;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Look into the mirror" ;;
+prep) tq_setup_cabinet; tq_write_mirror; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Watch how quickly doubling turns 1 second into 17 minutes:
+Now run it, and compare with what `cat` showed you:
 
-      `bash backoff_sim.sh`
+      `bash mirror.sh`
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Exponential backoff" && return 0
+  tq_ran bash && tq_succ && tq_line_has "mirror.sh" && tq_out_has 'printf "$s' && return 0
   return 1 ;;
-hint1) echo 'bash backoff_sim.sh.' ;;
-hint2) echo 'Type `bash backoff_sim.sh`.' ;;
-solution) echo 'bash backoff_sim.sh' ;;
-fact) echo 'Security + life link: backoff stops brute-force
-attackers AND tells you when to pause texting back.' ;;
-how) echo "backoff_sim.sh demonstrated doubling waits up to 17 minutes" ;;
+hint1) echo 'Run the script with bash.' ;;
+hint2) echo 'Type `bash mirror.sh`.' ;;
+solution) echo 'bash mirror.sh' ;;
+fact) echo 'Such a program is called a **quine**, after the philosopher Willard Van
+Orman Quine. People write them in every language, for fun.' ;;
+how) echo "mirror.sh printed its own text" ;;
 esac; }
 
 t21_10() { case $1 in
-title) echo "Overfitting & Occam's Razor" ;;
-card) tq_card "WHEN MORE DETAIL MAKES YOU WORSE" <<'EOF'
-A model with 30 tweaks can score 100% on yesterday's data -- by
-memorizing random noise -- and fail miserably tomorrow! Computer
-scientists call this **overfitting**. Simpler rules survive uncertainty.
-EOF
-;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
+title) echo "Let diff be the judge" ;;
+prep) tq_setup_cabinet; tq_write_mirror; tq_need_dir "$TQ_PG/cabinet" ;;
 task) cat <<'EOF'
-Compare a simple 2-factor rule against an overfitted 30-quirk model on
-past data vs. next week's unseen data:
+Is it really the same, to the last character? Eyes get tired, `diff`
+doesn't:
 
-      `bash overfit_demo.sh`
+      `bash mirror.sh | diff - mirror.sh`
+
+  `|`           send what the program prints on to `diff`
+  `-`           first text: whatever comes through the pipe
+  `mirror.sh`   second text: the file itself
+
+**Silence is the good answer here:** `diff` only speaks up if it finds a
+difference.
 EOF
 ;;
 check)
-  tq_ran bash && tq_succ && tq_out_has "Overfitted rule" && return 0
+  tq_ran bash && tq_ran diff && tq_succ && tq_line_has "mirror.sh" && return 0
   return 1 ;;
-hint1) echo 'bash overfit_demo.sh.' ;;
-hint2) echo 'Type `bash overfit_demo.sh`.' ;;
-solution) echo 'bash overfit_demo.sh' ;;
-fact) echo 'When the future is noisy, stop tweaking tiny details:
-simpler rules generalize better.' ;;
-how) echo "overfit_demo.sh contrasted simple vs overfitted generalization" ;;
+hint1) echo 'Run mirror.sh, then a pipe, then diff with - and mirror.sh.' ;;
+hint2) echo 'Type `bash mirror.sh | diff - mirror.sh`.' ;;
+solution) echo 'bash mirror.sh | diff - mirror.sh' ;;
+fact) echo 'Not one character off. A virus (Level 15) copies itself, too. It just
+does not stop at your screen.' ;;
+how) echo "diff found no difference between mirror.sh and its output" ;;
 esac; }
 
 t21_11() { case $1 in
-title) echo "Match the Algorithm (Quick Quiz)" ;;
+title) echo "What the cabinet teaches" ;;
 kind) echo quiz ;;
 qmode) echo choice ;;
 qn) echo 4 ;;
-flag) echo "FLAG{algorithms-to-live-by}" ;;
-prep) tq_setup_algolab; tq_need_dir "$TQ_PG/algolab" ;;
-task) cat <<'EOF'
-Four quick real-life dilemmas. Pick the computer science concept that
-solves each one (`a`, `b`, or `c`):
+flag) echo "FLAG{small-rules-big-surprises}" ;;
+card) tq_card "READING HAS A LIMIT" <<'EOF'
+You read all of `hail.sh`. Does it stop for every number? Nobody knows
+yet. And one door is closed for good. In 1936 Alan Turing proved:
+**No program can tell, for every program, whether it will ever stop.**
+A faster computer won't change that, and neither will AI.
 EOF
 ;;
+prep) tq_setup_cabinet; tq_need_dir "$TQ_PG/cabinet" ;;
+task) echo 'Four questions from daily life. Pick **a**, **b** or **c**:' ;;
 q1) cat <<'EOF'
-You will search a pile of 20 receipts ONCE, never again. What's faster?
-a) Sort all 20 first   b) Just scan once O(n)   c) Compress them
-b
-Sorting costs O(n log n) upfront. For a single lookup, a quick linear
-scan beats sorting every time.
+An ad says: "Our scanner finds every virus, old or new. Guaranteed!"
+a) True, with AI   b) True, if updated daily   c) Nobody can promise it
+c
+Proved in 1987 by Fred Cohen: no scanner can be right about every program.
+A good one still helps a lot. It is a net, not a wall.
 EOF
 ;;
 q2) cat <<'EOF'
-Notifications interrupt you every 2 minutes and nothing gets finished.
-a) Thrashing   b) Binary search   c) Hard linking
+An AI wrote a short script. You read it and still aren't sure. Run it ...
+a) in a sandbox   b) in your home folder   c) with sudo, to be safe
 a
-When an OS (or a human brain) spends more time switching context than
-doing work, it is **thrashing**. Batch interruptions instead!
+Read first, and if a doubt is left, put a wall around it (Level 13). Then
+a surprise is only interesting, not expensive.
 EOF
 ;;
 q3) cat <<'EOF'
-You hang the jacket you just wore at the front of the rack. That's:
-a) FIFO   b) LRU (Least Recently Used)   c) Overfitting
+World 90 was tidy, world 30 was wild. What was different?
+a) The program   b) One number after its name   c) The computer's mood
 b
-Keeping recently used items closest and pushing untouched items back
-is an LRU cache -- just like Linux memory and the Noguchi desk.
+A tiny change behind the same command can change everything. That's why
+you read a command to its last character, not only its first word.
 EOF
 ;;
 q4) cat <<'EOF'
-A server doubles the wait after each bad login (1s, 2s, 4s, 8s...).
-a) Exponential backoff   b) Path traversal   c) Optimal stopping
-a
-Exponential backoff stops network gridlock and makes online password
-guessing hopelessly slow without locking out honest typos.
+A program has been running for an hour without a word. Is it stuck?
+a) Yes, surely   b) No, surely   c) From outside, you can't always tell
+c
+Turing's question in daily life. `ps` shows if it is still working, but
+not if it will ever be done. Ctrl-C is always yours.
 EOF
 ;;
 check) return 1 ;;
-hint1) echo 'Think back to the simulations you just ran in Level 21.' ;;
-hint2) echo 'Linear scan once; thrashing; LRU; exponential backoff.' ;;
-solution) echo 'b, a, b, a' ;;
-how) echo "quiz: four Algorithms to Live By scenarios, plus FLAG{algorithms-to-live-by}" ;;
+hint1) echo 'Think of the four drawers: you read everything, and still ...' ;;
+hint2) echo 'No scanner is perfect; use a sandbox; one number; you cannot always tell.' ;;
+solution) echo 'c, a, b, c' ;;
+how) echo "quiz: four questions about the limits of reading a program, plus FLAG{small-rules-big-surprises}" ;;
 esac; }
 
 # ===========================================================================
